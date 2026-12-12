@@ -519,8 +519,11 @@ export function liveRows(snapshot: Snapshot): LiveRow[] {
     }));
 }
 
-/** A board row's compact form for data.js. */
-export function radarRow(row: BoardRow, watchlist: Set<string>): RadarRow {
+/** A board row's compact form for data.js. The multiple travels at full precision:
+ *  the dashboard recomputes the implied value from it and exact-compares whole
+ *  dollars with the board, so the board's round4 display value would false-flag
+ *  every row as stale. */
+export function radarRow(row: BoardRow, watchlist: Set<string>, multiple: number): RadarRow {
   return {
     rank: row.rank,
     slug: row.slug,
@@ -533,7 +536,7 @@ export function radarRow(row: BoardRow, watchlist: Set<string>): RadarRow {
     listed_at: row.listed_at,
     age_days: row.age_days,
     implied_value_usd: row.implied_value_usd,
-    multiple: row.model.fitted_multiple,
+    multiple,
     peer_n: row.model.peer_n,
     peer_median: row.model.peer_median,
     growth_multiplier: row.model.growth_multiplier,
@@ -566,7 +569,7 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
     early_size: early,
     live_size: live.length,
     multiples,
-    rows: board.map((r) => radarRow(r, watchlist)),
+    rows: board.map((r) => radarRow(r, watchlist, multipleFor(r.category, fit, model).multiple)),
     live,
   };
   return { board, radar };
